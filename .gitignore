@@ -1,48 +1,25 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
+# Dependencies
+node_modules/
 
-# Virtual envs
-.venv/
-venv/
-env/
-ENV/
-
-# Packaging / build
-build/
+# Build output
 dist/
-*.egg-info/
-*.egg
-.eggs/
-pip-wheel-metadata/
 
-# Tooling caches
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.tox/
-.coverage
-.coverage.*
-htmlcov/
-.cache/
+# Firebase CLI (merged rules written by scripts/merge-db-rules.mjs)
+.firebase/
 
-# Claude Code project-local state
-.claude/
+# Local env
+.env
+.env.local
 
-# Quicksaves
-saves/
-
-# Procedurally-generated audio (regenerated deterministically on first run)
-assets/audio/
-
-# IDE / editor
-.idea/
-.vscode/
-*.iml
-*.swp
-*.swo
+# OS / editor
 .DS_Store
 Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+coverage/
+
+# Screenshots from scripts/shot.mjs
+shots/

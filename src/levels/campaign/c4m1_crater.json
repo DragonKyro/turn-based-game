@@ -1,0 +1,169 @@
+{
+  "id": "c4m1_crater",
+  "name": "Clean Room",
+  "blurb": "A downed AUGUR node in a crater at the edge of the Blackout Zone.",
+  "biome": "ash",
+  "width": 18,
+  "height": 12,
+  "fog": true,
+  "startFunds": 0,
+  "victory": [
+    {
+      "type": "capture",
+      "seat": 0,
+      "x": 9,
+      "y": 5
+    },
+    {
+      "type": "hq"
+    },
+    {
+      "type": "commander"
+    }
+  ],
+  "seats": [
+    {
+      "faction": "halcyon",
+      "funds": 5000
+    },
+    {
+      "faction": "ashfall",
+      "funds": 3000
+    }
+  ],
+  "terrain": [
+    "mm..f.....f..f..mm",
+    "m................m",
+    "...ff........ff...",
+    ".f......mmm.....f.",
+    ".....f.m...m.f....",
+    "..======...=====..",
+    ".....f.m...m.f....",
+    ".f......mmm.....f.",
+    "...ff........ff...",
+    "m................m",
+    "mm..f.....f..f..mm",
+    "mmmm..ff....ff.mmm"
+  ],
+  "buildings": [
+    "....................................",
+    "..........Cn............Cn..........",
+    "....A0........................B1....",
+    "....................................",
+    "....................................",
+    "..Q0..............T1............Q1..",
+    "....................................",
+    "....................................",
+    "....V0........................V1....",
+    "....................................",
+    "..........Cn............Cn..........",
+    "...................................."
+  ],
+  "units": [
+    {
+      "kind": "commander",
+      "x": 2,
+      "y": 5,
+      "owner": 0
+    },
+    {
+      "kind": "gunship",
+      "x": 3,
+      "y": 3,
+      "owner": 0
+    },
+    {
+      "kind": "gunship",
+      "x": 3,
+      "y": 7,
+      "owner": 0
+    },
+    {
+      "kind": "recon",
+      "x": 4,
+      "y": 5,
+      "owner": 0
+    },
+    {
+      "kind": "lighttank",
+      "x": 3,
+      "y": 5,
+      "owner": 0
+    },
+    {
+      "kind": "artillery",
+      "x": 2,
+      "y": 6,
+      "owner": 0
+    },
+    {
+      "kind": "rifles",
+      "x": 5,
+      "y": 4,
+      "owner": 0
+    },
+    {
+      "kind": "rifles",
+      "x": 5,
+      "y": 6,
+      "owner": 0
+    },
+    {
+      "kind": "commander",
+      "x": 9,
+      "y": 4,
+      "owner": 1
+    },
+    {
+      "kind": "rockets",
+      "x": 8,
+      "y": 6,
+      "owner": 1
+    },
+    {
+      "kind": "rifles",
+      "x": 10,
+      "y": 6,
+      "owner": 1
+    },
+    {
+      "kind": "rifles",
+      "x": 10,
+      "y": 4,
+      "owner": 1
+    },
+    {
+      "kind": "lighttank",
+      "x": 12,
+      "y": 5,
+      "owner": 1,
+      "hp": 70
+    },
+    {
+      "kind": "antiair",
+      "x": 13,
+      "y": 4,
+      "owner": 1,
+      "hp": 60
+    },
+    {
+      "kind": "recon",
+      "x": 14,
+      "y": 5,
+      "owner": 1,
+      "hp": 70
+    },
+    {
+      "kind": "artillery",
+      "x": 15,
+      "y": 4,
+      "owner": 1
+    },
+    {
+      "kind": "rifles",
+      "x": 11,
+      "y": 3,
+      "owner": 1
+    }
+  ]
+}

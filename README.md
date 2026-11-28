@@ -1,115 +1,103 @@
-# Embercrown
+# Gridfall
 
-A turn-based tactics game in the spirit of **Advance Wars** and **Wargroove**. Two rival dynasties — Emberdyne vs. Frostmoor — fight over a shattered crown across square-grid battlefields with terrain, fog of war, Land/Vehicle/Air/Water units, Wargroove-style positional critical hits, and heroes whose ultimates charge up over play.
+A turn-based tactics game for the browser, in the spirit of **Advance Wars** and **Wargroove**.
 
-Written in Python 3.11 on [`arcade`](https://api.arcade.academy/) 3.3.
+Forty years ago, eight nations signed the Meridian Accord and wired themselves together with the **Lattice**, a continental power grid run from the neutral city of Meridian. One night last winter the Lattice went dark. Three cities died with it, and every capital blamed another. Now the continent is at war, and nobody agrees on who turned out the lights.
 
-> **Status.** v1 single-player-complete, ten unit kinds (Infantry, Archer, Spearman, Knight, Scout, Ballista, Wyvern, Griffon, Longship, Warship) plus two hero lines, eight factions with distinct palettes and banner motifs (flame, snowflake, leaf, lightning, wave, sun, moon, gear), full vector sprites + per-tile terrain texture + idle animation. One-click move+attack: with a unit selected, clicking an enemy auto-routes you to the best attack position and resolves combat. Fog restricts movement: you can't path into HIDDEN tiles. Production buildings open a mouse-driven menu; picking a unit shows pulsing gold ghosts on the valid adjacent spawn tiles so you choose which side it deploys from. Fight-scene cinematic with lunge animation, weapon slashes, particle bursts on impact, animated HP bars, and screen shake.
+## Features
 
----
+- **Eight factions:** Vardan, Isenmark, Verdance, Sahrim, Corsa, Halcyon, Ashfall and Kestrel. They field the same roster, but each draws it in its own style (riveted Vardan armour, splinter-camo Isenmark, leafy Verdance, gold-trim Sahrim, nautical Corsa, glowing Halcyon, welded-scrap Ashfall, alpine Kestrel).
+- **Commanders in the field.** Allies beside a commander fight harder, and losing your commander loses the battle. Each commander has a passive trait and a charged **Command Power** with a cut-in animation.
+- **15 units** across infantry, vehicles, aircraft and ships, with rock-paper-scissors matchups and an **exact** damage forecast (no dice).
+- **Positional critical hits**, Wargroove-style. Rifles crit when flanking, artillery when spotted, submarines when striking unseen.
+- **Capture by force:** attack a building down to 0 HP and it's yours.
+- **Fog of war,** with forests, reefs and diving submarines that spring ambushes.
+- **Battle scenes:** split-screen fights with squads that shrink as they take damage, tracers, shells, missiles and explosions.
+- **Campaigns** from four different factions' points of view, each a separate story that reveals a different piece of what happened the night of the Gridfall, plus a finale. Six missions are playable so far.
+- **Skirmish** vs AI or **hot-seat**, and **online** play with friends through room codes or invite links.
+- **Light by design:** no images, no audio files, procedural art cached to bitmaps, and about 114 KB gzipped on first load.
 
 ## Quick start
 
 ```bash
-# From the project root:
-pip install -e ".[dev]"   # arcade + pytest + ruff
-python embercrown.py      # open the game; Enter to load level 1; Esc to return / quit
-pytest                    # all pure-logic tests (no arcade needed)
+npm install
+npm run dev        # open http://localhost:5173/turn-based-game/
+npm run test:run   # tests
+npm run build      # production build (dist/)
 ```
 
 ### Controls
 
-| Key / mouse | Action |
+| Input | Action |
 | --- | --- |
-| Left-click a unit | Select it (shows move range in blue, attack range in red) |
-| Left-click a reachable tile | Move the selected unit there |
-| Left-click an enemy in attack range | Attack (shows itemised damage) |
-| Left-click your own building with no selection | Open build menu |
-| `1`-`9` in build menu | Produce that unit (if you can afford it) |
-| Left-click your selected unit on an enemy building | Capture (infantry only, over multiple turns) |
+| Click a unit | Select it (blue = move, red = attack range) |
+| Click a tile | Move there, then pick **Fire** / **Wait** |
+| Click an enemy | Move into range and attack (the forecast shows exact damage first) |
+| Click your empty factory / barracks / airbase / port | Build menu |
 | `E` | End turn |
-| `U` | Activate selected hero's ultimate (when fully charged) |
-| Arrow keys | Pan camera |
-| `F5` / `F9` | Quicksave / load quicksave |
-| `Space` / `Enter` | Skip an active fight-scene cinematic |
-| `Esc` | Back to menu |
-
-### Extending the game
-
-**New level:** drop a JSON file into [src/data/levels/](src/data/levels/) following the schema in [src/data/levels/schema.md](src/data/levels/schema.md). Change `DEFAULT_LEVEL` in [src/config.py](src/config.py) to point to it (or wire a level-select menu later).
-
-**New unit kind:** add a subclass in `src/entities/units/` following the pattern in [src/entities/units/infantry.py](src/entities/units/infantry.py). Register it in [src/entities/units/__init__.py](src/entities/units/__init__.py). Attach positional crit rules from [src/entities/crit_rules.py](src/entities/crit_rules.py) (or write your own predicate).
-
-**New building kind:** add a subclass in `src/entities/buildings/` and register it. Production buildings set `produces_class` and `produces_kinds`; currency buildings set `gold_per_turn`.
-
-**New hero:** subclass [src/entities/hero.py](src/entities/hero.py), implement `activate_ultimate(state) -> list[dict]`, register in `src/entities/heroes/__init__.py`.
-
-All of the above work through the existing action spine ([src/core/game_rules.py](src/core/game_rules.py)) with no engine changes needed.
+| `P` | Command Power (when charged) |
+| `Tab` | Next ready unit |
+| Drag / arrows / WASD | Pan |
+| Wheel / `+` `-` / pinch | Zoom |
+| `Esc` / right-click | Cancel |
+| `Space` / click | Skip an animation |
 
 ## Project layout
 
 ```
-embercrown.py                     # arcade.Window entry, loads MenuView
+index.html                 # app shell
 src/
-  config.py                       # window size, tile size, colors, paths
-  core/                           # PURE LOGIC — no arcade imports
-    types.py                      # Coord alias, UnitClass / VisState enums
-    coord.py                      # grid<->pixel, neighbors, manhattan, within_range
-    player.py                     # Player (gold, visibility grid, hero_id)
-    game_state.py                 # GameState (map + units + buildings + players + turn)
-  entities/                       # unit / hero / building classes + concrete subclasses
-    unit.py  hero.py  building.py crit_rules.py
-    units/     infantry.py knight.py wyvern.py longship.py + UNIT_REGISTRY
-    heroes/    emberlord.py frostqueen.py                   + HERO_REGISTRY
-    buildings/ stronghold.py barracks.py stable.py aerie.py harbor.py mine.py + BUILDING_REGISTRY
-  world/                          # map, terrain, tile, level JSON loader
-    terrain.py  terrain_types.py  tile.py  map.py  level.py  level_loader.py
-  engine/                         # arcade glue — the ONLY place arcade is imported
-    menu_view.py  game_view.py  camera.py  renderer.py
-  ui/                             # HUD / panels / popups (scheduled)
-  data/levels/
-    01_first_clash.json           # sample 16×12 level
-    schema.md                     # human-readable level-file format
-assets/sprites/{units,buildings,terrain,heroes,ui}/   # placeholders; art is flat rects + letters for now
-tests/                            # pytest: coord, map, terrain, level loader, entities
+  game/                    # PURE engine: no DOM / canvas / React / network / randomness
+    types.ts  board.ts  mods.ts  vision.ts  movement.ts  combat.ts
+    actions.ts  rules.ts   # Action / GameEvent, applyAction (the only state mutation)
+    level.ts  create.ts    # level format, level -> GameState
+    data/                  # units (stats, damage table, crits), terrain + buildings, factions, commanders
+  ai/                      # pure heuristic AI (planStep)
+  art/                     # procedural Canvas art
+    api.ts factionArt.ts portraitSpec.ts portraits.ts
+    map/                   # units, commanders, buildings, terrain autotiling, emblems
+    battle/                # battle-scene units + backdrops
+  render/                  # board renderer, controller (input + playback + AI driver), camera, effects
+    battle/                # BattleScene, PowerCutIn
+  audio/                   # WebAudio SFX + music sequencer
+  store/                   # Zustand: game session, board UI, options, online, nav
+  net/                     # Firebase transport (lazy), wire types, identity
+  campaign/                # campaign model, characters, missions, progress
+  levels/                  # skirmish maps (+ campaign/ maps)
+  ui/                      # React: screens, HUD, campaign dialogue, online layer
+  dev/                     # dev-only art harness scripts (preview/*.html)
+docs/STORY.md              # story bible: world, cast, mystery, campaign outlines
+scripts/                   # map generator, rules merge, headless screenshot / browser driver
+database.rules.json        # Firebase rules for this app's `gridfall` key
 ```
-
-## Architecture in one paragraph
-
-`GameState` owns everything and lives in pure Python with no arcade imports. The engine layer (`src/engine/`) reads state and renders; it never lets arcade types leak into core logic. Actions (move, attack, build, capture, end-turn, activate-ultimate) are reified as plain dataclasses applied through a single `apply_action(state, action)` entry point, so the UI, the AI, and tests all drive the game through the same spine. Unit and building stats live in code as `ClassVar`s on typed subclasses; levels live in JSON under `src/data/levels/` and are validated on load.
-
-## Theme
-
-**Embercrown.** Two rival royal houses: fiery **Emberdyne** (red-orange) and icy **Frostmoor** (blue). Each commands a shared roster — infantry, knights (vehicle), wyverns (air), longships (water) — built out of a Stronghold, Barracks, Stable, Aerie, and Harbor. Mines produce gold. Heroes differ: the **Emberlord** unleashes a 2-tile burn, while the **Frostqueen** heals allies to full.
 
 ## Level authoring
 
-A level is a JSON file describing the map grid, terrain legend, players, buildings, and starting units. See `src/data/levels/schema.md`. Drop a new file into `src/data/levels/` and load it by bare name (no extension).
+**Skirmish maps:** write the top half of a map in `scripts/maps/<id>.mjs`, run `node scripts/mkmap.mjs <id>` to generate a 180°-symmetric `src/levels/<id>.json`, then register it in [src/levels/index.ts](src/levels/index.ts).
 
-## Running tests
+**Campaign maps:** hand-written JSON in `src/levels/campaign/`, referenced by missions. The grid format is documented at the top of [src/game/level.ts](src/game/level.ts).
 
-```bash
-pytest                 # whole suite
-pytest tests/test_combat.py -v   # one module
-```
+## Deployment
 
-All pure-logic modules (coord, map, terrain, level loader, entities) are covered. Arcade rendering is exercised by running `embercrown.py`.
+Pushing to `main` runs [.github/workflows/deploy.yml](.github/workflows/deploy.yml): tests, build, then GitHub Pages. In the repo settings, set Pages → Source to "GitHub Actions".
+
+Online rooms live under the `gridfall` key of the shared Firebase Realtime Database (project `github-games-e7c7d`). `npm run deploy:rules` merges this app's rules into the live rules without touching the other apps.
 
 ## Roadmap
 
-See `C:\Users\klui\.claude\plans\generic-dreaming-wand.md` for the full plan. Current progress:
-
-- [x] Project scaffold, asset/test directories, `.gitignore`, `pyproject.toml`
-- [x] Coord / Terrain / Map foundations
-- [x] Level JSON loader + sample level + validator
-- [x] Terrain, unit, and building rendering
-- [x] Unit / Hero / Building registries with ClassVar-based stats
-- [x] Pathfinding + reachable-range overlay
-- [x] Action spine + Move / Attack / Build / Capture / EndTurn / ActivateUltimate
-- [x] Turn manager + economy (gold awarded from Mines and Strongholds)
-- [x] Fog of war (per-player VisState grids)
-- [x] Hero ultimates wired (Emberlord AoE dmg, Frostqueen AoE heal)
-- [x] Minimal HUD + build menu popup
-- [x] Capture → victory
-- [x] Dumb AI for player 2 (moves toward nearest enemy, attacks, spends gold on cheapest unit)
-- [x] UX polish: cached HUD `arcade.Text`, unit-info panel, damage preview on enemy hover
+- [x] TypeScript port, new modern theme, Vite + GitHub Pages workflow, Firebase config
+- [x] Engine: units, terrain, factions, commanders, combat, fog, ambushes, capture, victory (tested)
+- [x] AI opponent (plays full AI-vs-AI games in tests)
+- [x] Map art: terrain autotiling in 5 biomes, 15 units × 8 faction styles, commanders, buildings, emblems
+- [x] Battle scenes, Command Power cut-ins, portraits with moods
+- [x] Board renderer, input, movement / combat / capture animations
+- [x] React UI: title, skirmish setup, HUD, build menu, info cards, exact forecast, options, how to play
+- [x] Procedural audio
+- [x] Autosave / Continue, manual save
+- [x] Online rooms via Firebase (rules deployed, tested end to end with two devices)
+- [x] Story bible + campaign framework + 6 playable missions
+- [x] 3 skirmish maps (Crossroads, Sunscar Basin, Coldwater Sound)
+- [ ] Remaining campaign missions (outlined in docs/STORY.md and listed in the campaign menu)
+- [ ] Balance pass (unit costs, damage table, commander powers)
+- [ ] More skirmish maps, including 3-4 player maps
+- [ ] Second commanders per faction (needed by later campaign missions; see STORY.md §12)

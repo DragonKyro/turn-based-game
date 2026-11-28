@@ -1,0 +1,35 @@
+// Coldwater Sound: two snowy coasts across a reef-strewn sound. Ports matter.
+export default {
+  id: 'coldwater',
+  name: 'Coldwater Sound',
+  biome: 'snow',
+  blurb: 'Two frozen coasts and a sound full of reefs. Whoever rules the water rules the map.',
+  terrainTop: [
+    '~~~~~~~~~...ff..mm....',
+    '~~~~~~~~s....f..mm..=.',
+    '~~~xx~~s..=========.=.',
+    '~~~~~~~s..=..ff.....=.',
+    '~~ss~~~~s.=..ff..m..=f',
+    '~s..s~~~~s=s~~~~~s..ff',
+    '~s.f.s~~~~~~xx~~~~ss~~',
+  ],
+  buildings: [
+    ['P', 9, 0, 1],
+    ['C', 16, 0, null],
+    ['Q', 19, 1, 1],
+    ['C', 12, 1, null],
+    ['V', 14, 2, 1],
+    ['B', 17, 3, 1],
+    ['A', 18, 4, 1],
+    ['C', 11, 4, null],
+    ['P', 10, 5, null],
+    ['C', 3, 5, null],
+    ['T', 2, 6, null],
+  ],
+  units: [
+    { kind: 'rifles', x: 18, y: 2, owner: 1 },
+    { kind: 'gunboat', x: 8, y: 0, owner: 1 },
+  ],
+  startFunds: 5000,
+  seats: [{ faction: 'isenmark' }, { faction: 'corsa' }],
+};

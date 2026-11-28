@@ -1,0 +1,166 @@
+{
+  "id": "c1m2_gallow_ridge",
+  "name": "The Guns of Kestrel",
+  "blurb": "Gallow Ridge and its dead Lattice relay.",
+  "biome": "temperate",
+  "width": 18,
+  "height": 12,
+  "fog": false,
+  "startFunds": 0,
+  "victory": [
+    {
+      "type": "capture",
+      "seat": 0,
+      "x": 9,
+      "y": 4
+    },
+    {
+      "type": "hq"
+    },
+    {
+      "type": "commander"
+    }
+  ],
+  "seats": [
+    {
+      "faction": "vardan",
+      "funds": 4000
+    },
+    {
+      "faction": "isenmark",
+      "funds": 2000
+    }
+  ],
+  "terrain": [
+    "ff....f.mmm.....ff",
+    "f.......mmm......f",
+    "........mfm...f=..",
+    ".....f..mmm....=..",
+    "...f....mmm....=..",
+    "..f.....mmm....=.f",
+    "..==============..",
+    "..=....fmmm.f.....",
+    "..=.....mmm.......",
+    "..=..f..mfm....f..",
+    "f.......mmm.....ff",
+    "ff....f.mmm....fff"
+  ],
+  "buildings": [
+    "....................................",
+    "............Cn......................",
+    "................................Q1..",
+    "........Cn................C1........",
+    "..................T1....Cn..........",
+    "....................................",
+    "....................................",
+    "....................................",
+    "..........Cn....................V1..",
+    "..Q0........................C1......",
+    "......V0................Cn..........",
+    "...................................."
+  ],
+  "units": [
+    {
+      "kind": "commander",
+      "x": 2,
+      "y": 8,
+      "owner": 0
+    },
+    {
+      "kind": "lighttank",
+      "x": 3,
+      "y": 7,
+      "owner": 0
+    },
+    {
+      "kind": "lighttank",
+      "x": 3,
+      "y": 9,
+      "owner": 0
+    },
+    {
+      "kind": "artillery",
+      "x": 4,
+      "y": 7,
+      "owner": 0
+    },
+    {
+      "kind": "artillery",
+      "x": 4,
+      "y": 9,
+      "owner": 0
+    },
+    {
+      "kind": "rifles",
+      "x": 5,
+      "y": 6,
+      "owner": 0
+    },
+    {
+      "kind": "rifles",
+      "x": 5,
+      "y": 5,
+      "owner": 0
+    },
+    {
+      "kind": "rockets",
+      "x": 6,
+      "y": 7,
+      "owner": 0
+    },
+    {
+      "kind": "commander",
+      "x": 15,
+      "y": 1,
+      "owner": 1
+    },
+    {
+      "kind": "rockets",
+      "x": 8,
+      "y": 3,
+      "owner": 1
+    },
+    {
+      "kind": "rifles",
+      "x": 8,
+      "y": 5,
+      "owner": 1
+    },
+    {
+      "kind": "rifles",
+      "x": 10,
+      "y": 7,
+      "owner": 1
+    },
+    {
+      "kind": "rockets",
+      "x": 9,
+      "y": 7,
+      "owner": 1
+    },
+    {
+      "kind": "rifles",
+      "x": 10,
+      "y": 3,
+      "owner": 1
+    },
+    {
+      "kind": "lighttank",
+      "x": 11,
+      "y": 6,
+      "owner": 1
+    },
+    {
+      "kind": "artillery",
+      "x": 12,
+      "y": 5,
+      "owner": 1
+    },
+    {
+      "kind": "rifles",
+      "x": 13,
+      "y": 7,
+      "owner": 1
+    }
+  ]
+}
