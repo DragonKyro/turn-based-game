@@ -97,6 +97,7 @@ grep -rnE "from 'react|document\.|window\.|Math\.random|Date\.now|firebase" src/
 | Campaign UI (dialogue, mission runner) | [src/ui/campaign/](src/ui/campaign/) |
 | Art React wrappers | [src/ui/art.tsx](src/ui/art.tsx), [src/ui/ArtCanvas.tsx](src/ui/ArtCanvas.tsx) |
 | Rules merge for the shared DB | [scripts/merge-db-rules.mjs](scripts/merge-db-rules.mjs) |
+| Lockfile registry fix (public npm URLs) | [scripts/fix-lockfile.mjs](scripts/fix-lockfile.mjs), [.npmrc](.npmrc) |
 | Headless screenshot / browser driver | [scripts/shot.mjs](scripts/shot.mjs), [scripts/drive.mjs](scripts/drive.mjs) |
 | Dev-only art harness pages | [preview/](preview/) + [src/dev/](src/dev/) (not in the production build) |
 
@@ -133,7 +134,7 @@ grep -rnE "from 'react|document\.|window\.|Math\.random|Date\.now|firebase" src/
 - **Firebase is shared.**
   - Project `github-games-e7c7d` is shared with the other web apps. This app's web app is "Turn Based Game".
   - Everything this app stores lives under the top-level key `gridfall` (`DB_ROOT`), and `database.rules.json` defines only that key.
-  - Deploy rules with `npm run deploy:rules`. That runs `scripts/merge-db-rules.mjs`, which swaps only our key into the live rules. Never deploy a rules file that touches other apps' keys or grants anything at the root.
+  - Deploy rules with `npm run deploy:rules`. That runs `scripts/merge-db-rules.mjs`, which swaps only our key into the live rules. **Confirm with the user before deploying** (shared project). Never deploy a rules file that touches other apps' keys or grants anything at the root.
   - Changing the room layout means bumping `PROTOCOL_VERSION` and the `v` check in the rules together.
 - **Online sync.**
   - The action log (`rooms/{CODE}/actions/aNNNNNN`, write-once slots) is the source of truth.
@@ -157,10 +158,18 @@ New rules go in `src/game/rules.ts`, with a new `Action` variant in `src/game/ac
 
 ```bash
 npm install
+npm run fix-lock   # after ANY install that changes package-lock.json (see below)
 npm run dev        # http://localhost:5173/turn-based-game/
 npm run test:run   # engine, AI-vs-AI and campaign-data tests
 npm run build      # typecheck + production build to dist/
 ```
+
+**The lockfile must only contain public `registry.npmjs.org` URLs, never `drwholdings`.**
+- This machine installs through a corporate Artifactory mirror (`NPM_CONFIG_REGISTRY`), and npm records mirror URLs in package-lock.json.
+- GitHub Actions can't reach the mirror, so those URLs break the deploy.
+- `npm run fix-lock` swaps the host back to the public registry. The mirror serves byte-identical tarballs, so integrity hashes stay valid.
+- The project `.npmrc` pins the public registry for CI. Locally, the environment variable still wins, so installs keep going through the mirror.
+- Check with `grep -c drwholdings package-lock.json`; it should print 0.
 
 Seeing the real app without a human:
 - Dev-only URL hooks in [src/App.tsx](src/App.tsx):
