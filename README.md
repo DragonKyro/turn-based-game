@@ -21,6 +21,7 @@ Forty years ago, eight nations signed the Meridian Accord and wired themselves t
 
 ```bash
 npm install
+npm run fix-lock   # after any install that changed package-lock.json: keeps public npm URLs
 npm run dev        # open http://localhost:5173/turn-based-game/
 npm run test:run   # tests
 npm run build      # production build (dist/)
@@ -67,7 +68,7 @@ src/
   ui/                      # React: screens, HUD, campaign dialogue, online layer
   dev/                     # dev-only art harness scripts (preview/*.html)
 docs/STORY.md              # story bible: world, cast, mystery, campaign outlines
-scripts/                   # map generator, rules merge, headless screenshot / browser driver
+scripts/                   # map generator, rules merge, lockfile fix, headless screenshot / browser driver
 database.rules.json        # Firebase rules for this app's `gridfall` key
 ```
 
