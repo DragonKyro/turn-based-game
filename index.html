@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1524" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Gridfall</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0e1524; }
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        color: #e8eefc; font: 600 14px/1.4 system-ui, "Segoe UI", sans-serif; letter-spacing: 0.3em; text-transform: uppercase; }
+      #boot b { font-size: 34px; letter-spacing: 0.35em; margin-bottom: 10px; }
+      #boot-msg { letter-spacing: 0; text-transform: none; font-weight: 400; opacity: .8; max-width: 30em; text-align: center; }
+    </style>
+    <script>
+      (function () {
+        function show(text) { var el = document.getElementById('boot-msg'); if (el) el.textContent = text; }
+        window.addEventListener('error', function (e) { setTimeout(function () { show('The game hit an error while starting: ' + (e.message || 'unknown') + '. Try reloading.'); }, 3000); }, true);
+        setTimeout(function () { show('Still loading... a slow connection? Reloading can help.'); }, 15000);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"><div id="boot"><b>GRIDFALL</b><span>Loading</span><p id="boot-msg"></p></div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

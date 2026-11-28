@@ -1,0 +1,153 @@
+{
+  "id": "c2m1_elmsreach",
+  "name": "Smoke on the Canopy",
+  "blurb": "Elmsreach, granary town of the Verdant south.",
+  "biome": "temperate",
+  "width": 18,
+  "height": 12,
+  "fog": true,
+  "startFunds": 0,
+  "victory": [
+    {
+      "type": "survive",
+      "seat": 0,
+      "turns": 8
+    },
+    {
+      "type": "hq"
+    },
+    {
+      "type": "commander"
+    }
+  ],
+  "seats": [
+    {
+      "faction": "verdance",
+      "funds": 3000
+    },
+    {
+      "faction": "sahrim",
+      "funds": 5000
+    }
+  ],
+  "terrain": [
+    "fff..........f.fff",
+    "ff..............ff",
+    "f.......=........f",
+    "ff....=======...ff",
+    "fff.ff=fffff=ff.ff",
+    "ffffff=ff.ff=fffff",
+    "f.ffff=f..ff=ff.ff",
+    "ff.fff=ffff.=fff.f",
+    "......=.....=.....",
+    "..f...=======...f.",
+    "f................f",
+    "ff..ff......ff..ff"
+  ],
+  "buildings": [
+    "....................................",
+    "..........C0....Q0......C0..........",
+    "......C0............B0......C0......",
+    "....................................",
+    "....................................",
+    "..................Cn................",
+    "..Cn..........................Cn....",
+    "....................................",
+    "....Cn............C1..........Cn....",
+    "....................................",
+    "..........A1......Q1......V1........",
+    "...................................."
+  ],
+  "units": [
+    {
+      "kind": "commander",
+      "x": 8,
+      "y": 2,
+      "owner": 0
+    },
+    {
+      "kind": "rifles",
+      "x": 5,
+      "y": 5,
+      "owner": 0
+    },
+    {
+      "kind": "rifles",
+      "x": 13,
+      "y": 5,
+      "owner": 0
+    },
+    {
+      "kind": "rockets",
+      "x": 7,
+      "y": 6,
+      "owner": 0
+    },
+    {
+      "kind": "rockets",
+      "x": 11,
+      "y": 6,
+      "owner": 0
+    },
+    {
+      "kind": "antiair",
+      "x": 9,
+      "y": 3,
+      "owner": 0
+    },
+    {
+      "kind": "rifles",
+      "x": 9,
+      "y": 6,
+      "owner": 0
+    },
+    {
+      "kind": "commander",
+      "x": 9,
+      "y": 9,
+      "owner": 1
+    },
+    {
+      "kind": "gunship",
+      "x": 6,
+      "y": 8,
+      "owner": 1
+    },
+    {
+      "kind": "gunship",
+      "x": 12,
+      "y": 8,
+      "owner": 1
+    },
+    {
+      "kind": "rifles",
+      "x": 7,
+      "y": 8,
+      "owner": 1
+    },
+    {
+      "kind": "rifles",
+      "x": 11,
+      "y": 8,
+      "owner": 1
+    },
+    {
+      "kind": "lighttank",
+      "x": 8,
+      "y": 9,
+      "owner": 1
+    },
+    {
+      "kind": "recon",
+      "x": 10,
+      "y": 9,
+      "owner": 1
+    },
+    {
+      "kind": "artillery",
+      "x": 10,
+      "y": 10,
+      "owner": 1
+    }
+  ]
+}

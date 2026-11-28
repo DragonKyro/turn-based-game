@@ -1,0 +1,102 @@
+{
+  "id": "c1m1_thaw",
+  "name": "Thaw",
+  "blurb": "Tarrow farm co-op, Hollin Valley.",
+  "biome": "temperate",
+  "width": 14,
+  "height": 10,
+  "fog": false,
+  "startFunds": 0,
+  "victory": [
+    {
+      "type": "hq"
+    },
+    {
+      "type": "commander"
+    }
+  ],
+  "seats": [
+    {
+      "faction": "vardan",
+      "funds": 3000
+    },
+    {
+      "faction": "isenmark",
+      "funds": 0
+    }
+  ],
+  "terrain": [
+    "ff.....r..mm.f",
+    "f..m...r..m...",
+    ".....ffr...=.f",
+    ".....f.r...=..",
+    ".f.....r..f=..",
+    "..=====#====..",
+    "..=....r....f.",
+    "..=...fr...ff.",
+    "f......rf.....",
+    "ff.....rff...f"
+  ],
+  "buildings": [
+    "............................",
+    "............................",
+    "........................Q1..",
+    "........Cn........Cn........",
+    "........................C1..",
+    "............................",
+    "......Vn....................",
+    "..Q0......Cn......Cn........",
+    "............................",
+    "............................"
+  ],
+  "units": [
+    {
+      "kind": "commander",
+      "x": 1,
+      "y": 6,
+      "owner": 0
+    },
+    {
+      "kind": "rifles",
+      "x": 3,
+      "y": 7,
+      "owner": 0
+    },
+    {
+      "kind": "rifles",
+      "x": 2,
+      "y": 4,
+      "owner": 0
+    },
+    {
+      "kind": "recon",
+      "x": 1,
+      "y": 5,
+      "owner": 0
+    },
+    {
+      "kind": "commander",
+      "x": 12,
+      "y": 1,
+      "owner": 1
+    },
+    {
+      "kind": "rifles",
+      "x": 9,
+      "y": 4,
+      "owner": 1
+    },
+    {
+      "kind": "rifles",
+      "x": 10,
+      "y": 6,
+      "owner": 1
+    },
+    {
+      "kind": "rockets",
+      "x": 11,
+      "y": 2,
+      "owner": 1
+    }
+  ]
+}

@@ -1,114 +1,182 @@
 # CLAUDE.md
 
-This file orients future Claude Code sessions working on **Embercrown**. Read it before making changes.
+Context for Claude working in this repo. Read it before making changes, and keep it current. Whenever you add or remove a module, update the "Where things live" table here and the layout tree in [README.md](README.md). Update the README roadmap as items land.
 
-## What this project is
+## What this is
 
-A turn-based tactics game (Advance Wars / Wargroove school) in Python 3.11 using the `arcade` library (3.3). Two-player symmetric skirmishes on a square grid with terrain, fog of war, per-class production, rock-paper-scissors unit matchups, Wargroove-style positional critical hits, and heroes whose ultimates charge up over play.
+**Gridfall**: a turn-based tactics game in the Advance Wars / Wargroove school, played in the browser.
+- Modern-military theme with eight factions. They share one roster, but each has its own art style, colours and commander.
+- Commanders are field units, with a passive trait and a charged Command Power.
+- Fog of war, capture-by-attacking buildings, and Wargroove-style positional crits.
+- Exact (dice-free) combat.
+- Story campaigns told from different factions' points of view.
+- Skirmish vs AI or hot-seat, plus online rooms.
 
-Theme: **Embercrown** — Emberdyne (red) vs. Frostmoor (blue), fighting for a shattered crown.
+It's hosted on GitHub Pages, and online play runs through a **shared** Firebase Realtime Database.
 
-The full design plan lives at `C:\Users\klui\.claude\plans\generic-dreaming-wand.md` (approved 2026-05-01). Consult it when adding major features.
+**History.** This repo started as **Embercrown**, a Python/arcade medieval prototype. It was ported to TypeScript and re-themed in Nov 2026. The last Python version is commit `629f158` (`git show 629f158:<path>`).
 
-## The one architectural rule
+## Tech stack (locked)
 
-**`src/core/`, `src/entities/`, `src/world/` import ZERO arcade.**
+- TypeScript, Vite, and React 19 for menus, HUD and dialogue.
+- Zustand for stores.
+- Hand-rolled **Canvas 2D** for the board and battle scenes. There's no game-engine library and no image or audio files: art is procedural Canvas code, and audio is synthesized with WebAudio.
+- Vitest for tests.
+- Firebase (Realtime Database + anonymous Auth) for online rooms, lazy-loaded.
 
-Arcade lives only in `src/engine/` and `src/ui/`. `GameState` is a pure Python tree that can be tested, pickled, serialized, or replayed. Sprites in the engine layer *mirror* entities (keyed by `unit.id` / `building.id`) — they are never the source of truth. Breaking this firewall unravels testability.
+**Keep it light.** This is an explicit user requirement: the browser must never lag.
+- **Sprites are drawn once.** Every sprite is rendered into an offscreen canvas ([src/render/spriteCache.ts](src/render/spriteCache.ts)) keyed by all of its inputs, then blitted. Never redraw vector art per frame.
+- **No `ctx.filter` or `shadowBlur`** in per-frame paths. Bake shadows into cached sprites.
+- **Terrain is baked.** Ground plus decor goes into one canvas per map and tile size. Per frame, only the cheap water shimmer, fog rects, overlays and unit blits are drawn.
+- **Frame pacing.** The loop runs every frame while something animates, about 30 fps when idle, and about 4 fps when idle animation is off. rAF stops in hidden tabs. A full board frame measured about 2.5 ms in headless software rendering.
+- **React never re-renders per frame.** Animation state lives in the controller and renderer, not in React state.
+- **Cap the extras.** Particles are capped (map effects 260, battle scene 160).
+- **Lazy-load.** Everything past the title screen is lazy-loaded, including Firebase. The first load is about 114 KB gzipped.
 
-Verify with:
+## Architecture: the one rule
+
+**`src/game/` and `src/ai/` are pure TypeScript.** No DOM, canvas, React, network, `Math.random` or `Date.now`.
+- `GameState` is plain JSON-serialisable data.
+- `applyAction(state, action)` ([src/game/rules.ts](src/game/rules.ts)) is the only way state changes. It clones its input and returns `{ state, events }`.
+- `applyBatch` applies a batch like `[move, attack]`, stopping quietly if a later action became illegal (for example, an ambush ended the unit's turn).
+- The engine is **deterministic**, so an online game is just the start inputs plus the action log.
+
+Verify the firewall:
 ```bash
-grep -rn "import arcade" src/core src/entities src/world
-# should return nothing
+grep -rnE "from 'react|document\.|window\.|Math\.random|Date\.now|firebase" src/game src/ai
+# only comments should match
 ```
 
 ## Where things live
 
 | Concern | Location |
 | --- | --- |
-| Window/event loop entry | [embercrown.py](embercrown.py) |
-| Global constants (tile size, window, palette) | [src/config.py](src/config.py) |
-| Coord aliases + enums (UnitClass, VisState) | [src/core/types.py](src/core/types.py) |
-| Grid math (neighbors, manhattan, grid↔pixel) | [src/core/coord.py](src/core/coord.py) |
-| Pure game state | [src/core/game_state.py](src/core/game_state.py) |
-| Action dispatch spine | [src/core/actions.py](src/core/actions.py), [src/core/game_rules.py](src/core/game_rules.py) |
-| Combat math (itemised result) | [src/core/combat.py](src/core/combat.py) |
-| Fog-of-war recompute | [src/core/fog.py](src/core/fog.py) |
-| Pathfinding (Dijkstra) | [src/core/pathfinding.py](src/core/pathfinding.py) |
-| Economy (income, purchase gates) | [src/core/economy.py](src/core/economy.py) |
-| Turn rotation | [src/core/turn_manager.py](src/core/turn_manager.py) |
-| Click → Action translator | [src/engine/input_controller.py](src/engine/input_controller.py) |
-| HUD / banner / victory overlay | [src/ui/hud.py](src/ui/hud.py) |
-| Build menu popup | [src/ui/build_menu.py](src/ui/build_menu.py) |
-| Unit-info panel | [src/ui/unit_panel.py](src/ui/unit_panel.py) |
-| Damage preview (non-mutating prediction) | [src/ui/damage_preview.py](src/ui/damage_preview.py) |
-| Clickable hover button | [src/ui/button.py](src/ui/button.py) |
-| Procedural unit/building sprites | [src/engine/sprites.py](src/engine/sprites.py) |
-| Movement animation (path interpolator) | [src/engine/moving_unit.py](src/engine/moving_unit.py) |
-| Per-tile terrain decorations (deterministic variation) | [src/engine/terrain_sprites.py](src/engine/terrain_sprites.py) |
-| Hover terrain-info panel | [src/ui/terrain_info.py](src/ui/terrain_info.py) |
-| Dumb AI for is_ai players | [src/core/ai.py](src/core/ai.py) |
-| Faction registry (palette + emblem) | [src/core/factions.py](src/core/factions.py) |
-| Faction select screen | [src/engine/faction_select_view.py](src/engine/faction_select_view.py) |
-| Procedural chiptune audio (music + SFX) | [src/engine/audio.py](src/engine/audio.py) — WAVs generated to `assets/audio/` on first run |
-| Save / load (JSON) | [src/core/persistence.py](src/core/persistence.py) — `saves/quicksave.json` via F5/F9 |
-| User options (persisted) | [src/core/options.py](src/core/options.py) — `saves/options.json` |
-| Fight-scene overlay | [src/ui/fight_scene.py](src/ui/fight_scene.py) |
-| Options menu screen | [src/engine/options_view.py](src/engine/options_view.py) |
-| Unit base + ClassVar stats | [src/entities/unit.py](src/entities/unit.py) |
-| Hero base (ultimate_charge) | [src/entities/hero.py](src/entities/hero.py) |
-| Building base + flavours | [src/entities/building.py](src/entities/building.py) |
-| Concrete units | [src/entities/units/](src/entities/units/) |
-| Concrete heroes | [src/entities/heroes/](src/entities/heroes/) |
-| Concrete buildings | [src/entities/buildings/](src/entities/buildings/) |
-| Crit predicates | [src/entities/crit_rules.py](src/entities/crit_rules.py) |
-| Terrain data + registry | [src/world/terrain.py](src/world/terrain.py), [src/world/terrain_types.py](src/world/terrain_types.py) |
-| Map grid | [src/world/map.py](src/world/map.py), [src/world/tile.py](src/world/tile.py) |
-| Level loader (JSON → GameState) | [src/world/level_loader.py](src/world/level_loader.py) |
-| Level files + schema | [src/data/levels/](src/data/levels/) |
-| Arcade entry views | [src/engine/menu_view.py](src/engine/menu_view.py), [src/engine/game_view.py](src/engine/game_view.py) |
-| Drawing routines | [src/engine/renderer.py](src/engine/renderer.py) |
-| Camera wrappers | [src/engine/camera.py](src/engine/camera.py) |
+| Core types (Coord, Unit, Building, Player, GameState, StatMods) | [src/game/types.ts](src/game/types.ts) |
+| Unit stats, damage table, crit rules | [src/game/data/units.ts](src/game/data/units.ts) |
+| Terrain + building stats, level chars | [src/game/data/terrain.ts](src/game/data/terrain.ts) |
+| Factions (lore, which commanders) | [src/game/data/factions.ts](src/game/data/factions.ts) |
+| Commanders (passive, Command Power, mechanics) | [src/game/data/commanders.ts](src/game/data/commanders.ts) |
+| Board queries (occupancy, teams, step costs) | [src/game/board.ts](src/game/board.ts) |
+| Stat modifiers (CO passive/power, aura, relays) | [src/game/mods.ts](src/game/mods.ts) |
+| Fog of war | [src/game/vision.ts](src/game/vision.ts) |
+| Pathfinding + path validation (ambush) | [src/game/movement.ts](src/game/movement.ts) |
+| Combat math (exact, itemised) | [src/game/combat.ts](src/game/combat.ts) |
+| Actions + events | [src/game/actions.ts](src/game/actions.ts) |
+| applyAction / applyBatch, turns, income, repairs, victory | [src/game/rules.ts](src/game/rules.ts) |
+| Level format (grid docs) | [src/game/level.ts](src/game/level.ts) |
+| Level → GameState | [src/game/create.ts](src/game/create.ts) |
+| Engine tests | [src/game/rules.test.ts](src/game/rules.test.ts) |
+| Heuristic AI (`planStep`) + AI-vs-AI tests | [src/ai/ai.ts](src/ai/ai.ts), [src/ai/ai.test.ts](src/ai/ai.test.ts) |
+| Skirmish map registry | [src/levels/index.ts](src/levels/index.ts) |
+| Skirmish map sources (symmetric generator) | [scripts/mkmap.mjs](scripts/mkmap.mjs), [scripts/maps/](scripts/maps/) |
+| Story bible | [docs/STORY.md](docs/STORY.md) |
+| Campaign data model | [src/campaign/types.ts](src/campaign/types.ts) |
+| Campaigns, missions, characters | [src/campaign/campaigns.ts](src/campaign/campaigns.ts), `src/campaign/<id>/missions.ts`, [src/campaign/characters.ts](src/campaign/characters.ts) |
+| Campaign maps | [src/levels/campaign/](src/levels/campaign/) |
+| Campaign progress + mission sessions | [src/campaign/progress.ts](src/campaign/progress.ts) |
+| Campaign data validation test | [src/campaign/campaigns.test.ts](src/campaign/campaigns.test.ts) |
+| Art contract (renderer ↔ art) | [src/art/api.ts](src/art/api.ts) |
+| Faction palettes + art kits | [src/art/factionArt.ts](src/art/factionArt.ts) |
+| Portrait spec | [src/art/portraitSpec.ts](src/art/portraitSpec.ts) |
+| Map sprites (units, commanders, buildings, terrain, emblems) | [src/art/map/](src/art/map/) (entry `index.ts`) |
+| Portraits (8 commanders + generic, 8 moods) | [src/art/portraits.ts](src/art/portraits.ts) |
+| Battle-scene unit art + backdrops | [src/art/battle/](src/art/battle/) |
+| Battle scene + Command Power cut-in | [src/render/battle/BattleScene.ts](src/render/battle/BattleScene.ts) |
+| Board renderer (terrain bake, units, overlays, fog) | [src/render/boardRenderer.ts](src/render/boardRenderer.ts) |
+| Board controller (input FSM, playback, AI driver) | [src/render/controller.ts](src/render/controller.ts) |
+| Camera, sprite cache, map effects | [src/render/camera.ts](src/render/camera.ts), [src/render/spriteCache.ts](src/render/spriteCache.ts), [src/render/effects.ts](src/render/effects.ts) |
+| Procedural audio (SFX + music) | [src/audio/audio.ts](src/audio/audio.ts) |
+| Game store (session, dispatch, playback queue, autosave) | [src/store/gameStore.ts](src/store/gameStore.ts), [src/store/session.ts](src/store/session.ts) |
+| HUD-facing UI state | [src/store/boardUi.ts](src/store/boardUi.ts) |
+| Options (persisted) | [src/store/options.ts](src/store/options.ts) |
+| Online store (lobby, start, log sync) | [src/store/online.ts](src/store/online.ts) |
+| Firebase transport (lazy) + wire types + identity | [src/net/firebaseRoom.ts](src/net/firebaseRoom.ts), [src/net/types.ts](src/net/types.ts), [src/net/identity.ts](src/net/identity.ts) |
+| DB rules (this app's `gridfall` key only) | [database.rules.json](database.rules.json) |
+| Screens (title, skirmish, game, campaign, online, options, how-to) | [src/ui/screens/](src/ui/screens/) |
+| HUD (top bar, info cards, forecast, menus, overlays) | [src/ui/hud/](src/ui/hud/) |
+| Campaign UI (dialogue, mission runner) | [src/ui/campaign/](src/ui/campaign/) |
+| Art React wrappers | [src/ui/art.tsx](src/ui/art.tsx), [src/ui/ArtCanvas.tsx](src/ui/ArtCanvas.tsx) |
+| Rules merge for the shared DB | [scripts/merge-db-rules.mjs](scripts/merge-db-rules.mjs) |
+| Headless screenshot / browser driver | [scripts/shot.mjs](scripts/shot.mjs), [scripts/drive.mjs](scripts/drive.mjs) |
+| Dev-only art harness pages | [preview/](preview/) + [src/dev/](src/dev/) (not in the production build) |
 
 ## Conventions
 
-- **Coordinates.** `Coord = tuple[int, int]` is `(col, row)`, origin **bottom-left** (matches arcade's y-up). The `terrain` array in level JSON is written top-row-first for readability; the loader flips it. Never put pixel `(x, y)` and grid `(col, row)` in the same function signature — use `src.core.coord.grid_to_pixel` / `pixel_to_grid`.
-- **Camera.** Arcade 3.x `Camera2D.position` is the **center** of the viewport in world coords (not the bottom-left). `camera.unproject((screen_x, screen_y))` returns world coords. `Cameras.screen_to_world` in [src/engine/camera.py](src/engine/camera.py) wraps this. Never compute screen→world by subtracting `camera.position` manually; that assumes bottom-left and will silently misalign clicks.
-- **View vs. current player.** `GameView.view_player_id` is the **human** player (what the user sees — whose fog we render). `state.current_player_id` is whose turn it is. The two differ during the AI's turn: the HUD reads `current_player_id` (so you know it's the AI's turn), but rendering reads `view_player_id` (so you can't see enemy units moving outside your own fog). After AI actions, recompute fog for `view_player_id`, not the current player.
-- **Idle animation.** `GameView._anim_time` accumulates seconds via `on_update(delta_time)`. Pass it to `sprites.draw_unit(..., anim_time=...)`. Units get a subtle sine-wave bob; wyverns flap wings (scale), heroes get flicker/swirl effects. Spent units (`has_acted=True`) stay animated but dimmed (color carries the "spent" signal).
-- **Event queue + animations.** Any batch of events coming out of `apply_action` is enqueued on `GameView._event_queue` and drained one at a time. `Move` events with a real path kick off a `MovingUnit` (path-based interpolator at 0.09 s/tile). `Attack` events trigger the `FightScene`. AI is paused while either animation is playing. Click-attack emits `[Move, Attack]` — the move animates first, then the fight. When adding a new event type that should gate gameplay on an animation, queue it the same way.
-- **Non-convex polygons.** `arcade.draw_polygon_filled` uses a triangle fan, which misdraws concave or self-intersecting polygons (you'll see stray triangles leaking through the fill). Keep filled polygons convex. Split concave shapes into two convex triangles, or render zigzag shapes (lightning, etc.) as thick line segments.
-- **Capture = attack the building.** There is no CaptureAction; buildings have HP and flip ownership when attacked to 0 HP. Pathfinding treats enemy/neutral buildings as impassable (must be attacked), own buildings as passable. Units that just flipped a building cannot produce from it that turn (`has_produced` set so the new owner waits a turn).
-- **Unit/building stats** are `ClassVar`s on subclasses (lowercase, e.g. `Infantry.max_hp`), not instance fields. The base `Unit` dataclass only contains per-instance state: `id, owner_id, coord, hp, has_moved, has_acted`.
-- **`kind` is a ClassVar**, not a constructor argument. `Infantry.kind == "infantry"` matches the key in `UNIT_REGISTRY`.
-- **Tiles hold IDs, not entities.** `Tile.unit_id` and `Tile.building_id` reference `GameState.units[id]` / `GameState.buildings[id]`. Avoids circular refs and keeps maps trivially serializable.
-- **No turn phase state machine.** Units carry `has_moved` / `has_acted` flags; the turn manager just rotates players. Interleaved move/build/attack order is fine.
-- **Documentation stays current.** Whenever you add or remove a top-level module, update the "Where things live" table in this file *and* the project-layout tree in [README.md](README.md). Same when the roadmap progresses.
-- **Dynamic text rendering.** `arcade.draw_text` is slow for per-frame strings. HUD, unit panel, and victory overlay already use cached `arcade.Text` objects. If you add new per-frame text, follow the same pattern (`arcade.Text` instance on the view, mutate `.text` / `.x` / `.y` per frame). The in-map unit-letter labels remain as `draw_text` calls — at v1 scale this is fine, but if maps grow much larger, cache those per-letter too.
-- **Stats in code, levels in JSON.** Do not introduce `units.yaml` / `buildings.yaml` stat tables; keep stats on Python subclasses for IDE / refactor safety. Level data is the only data-driven surface.
+- **Coordinates.** `Coord = { x, y }`, origin **top-left**, y grows **down** (matches canvas). Level grids are written top row first, like the state. `GameState.terrain` is row-major (`y * width + x`).
+- **HP is 1–100**, displayed as `ceil(hp / 10)`. Damage is computed from displayed HP, so 9.1 HP fights like 10.
+- **Damage** = base% × (100+atk)/100 × crit(1.5) × 100/(100+def) × attackerHP/10 × (1 − stars × defenderHP/100). Air units get no terrain stars. There's no luck, so the forecast is exact.
+- **Stats in code, levels in JSON.** Unit, terrain, building and commander stats live in typed TS records under `src/game/data/`. Levels are the only data-driven surface ([src/game/level.ts](src/game/level.ts) documents the grid format: one char per terrain tile, two chars per building tile).
+- **Skirmish maps** are written as a top half in `scripts/maps/<id>.mjs` and generated with 180° symmetry by `node scripts/mkmap.mjs <id>`. Then add the map to [src/levels/index.ts](src/levels/index.ts). A river can't cross the centre line of a 180°-symmetric map cleanly (it forms a 2×2 loop), so use a lake or a bridge there.
+- **Capture = attack the building.** There's no capture action.
+  - Attack an unoccupied enemy or neutral building; at 0 HP it flips to the attacker with 50 HP and can't produce that turn.
+  - A captured HQ becomes a city, and its old owner loses (when `hq` victory is on).
+  - Enemy and neutral buildings block movement; your own and allied ones are walkable.
+  - Owned buildings regenerate 10 HP per turn.
+- **Production** spawns the unit **on** the empty production building (AW-style). It can't act that turn.
+- **Commanders are field units** (kind `commander`, one per seat, auto-placed at the HQ unless the level lists one).
+  - Allies adjacent to their commander get +10% atk/def. Commanders regenerate 10 HP per turn.
+  - Losing the commander loses the game (`commander` victory).
+  - The Command Power meter fills from damage value: the attacker gets half, the defender the full value. The cost grows 20% per use, and a power lasts until its owner's next turn.
+- **Fog (AW-style).**
+  - Terrain and buildings are always known; enemy units are hidden outside vision.
+  - Forest and reef hide units unless an enemy is adjacent, and submarines are always hidden unless an enemy is adjacent.
+  - Moving into an unseen enemy springs an **ambush**: the move stops early and the unit's turn ends. The renderer skips animating moves the viewer can't see.
+- **Indirect units** (min range > 1) can't move and fire in one turn (Kestrel's power lifts this), never counter, and can't be countered.
+- **View seat vs current seat.** `viewSeatFor(session, state)` is the human whose fog we draw (AI seats never count, even though an online host "owns" them). `state.current` is whose turn it is. In hot-seat with fog, a pass screen hides the board between humans.
+- **Art is deterministic procedural Canvas 2D.** It's seeded and never uses `Math.random()`, so caches are stable. Map sprites face right, and the renderer flips them, bobs them, dims spent units, and adds the team ring and HP badge.
+  - Kestrel's palette `accent` is near-black, so don't use `accent` as a glow colour. Use `light`, or `insigniaFg()` in the battle art.
+- **Events → animation.** `dispatch` pushes one `Playback` per applied action (`before`, `after`, `events`). The controller turns events into steps: move paths, battle scenes, effects, banners. Input and the AI wait until the queue drains. New event types that need animation go in `BoardController.startItem`.
+- **Campaign missions** are pure data ([src/campaign/types.ts](src/campaign/types.ts)).
+  - `MissionLayer` runs the briefing, fires triggers after each dispatch, and dispatches `spawn` / `grantFunds` script actions. Reinforcements use the nearest free tile.
+  - `turnStart` triggers without a seat fire on the player's turn.
+  - Lieutenant seats reuse their faction commander's kit with a custom `MissionSeat.name`.
+- **Firebase is shared.**
+  - Project `github-games-e7c7d` is shared with the other web apps. This app's web app is "Turn Based Game".
+  - Everything this app stores lives under the top-level key `gridfall` (`DB_ROOT`), and `database.rules.json` defines only that key.
+  - Deploy rules with `npm run deploy:rules`. That runs `scripts/merge-db-rules.mjs`, which swaps only our key into the live rules. Never deploy a rules file that touches other apps' keys or grants anything at the root.
+  - Changing the room layout means bumping `PROTOCOL_VERSION` and the `v` check in the rules together.
+- **Online sync.**
+  - The action log (`rooms/{CODE}/actions/aNNNNNN`, write-once slots) is the source of truth.
+  - Each device runs `createGame(start)` and applies the log in order. Rejoining replays it silently.
+  - Only the current seat's device writes (the host also writes for AI seats), so writes are serialised per device. Own writes are recognised by nonce.
 
-## Running
+## How actions flow
+
+1. The player clicks the board. `BoardController` ([src/render/controller.ts](src/render/controller.ts)) runs the FSM:
+   - idle → selected (blue move range, red attack range, path follows the cursor)
+   - → pending (ghost at the destination plus the Fire/Wait menu)
+   - → dispatch.
+   Clicking an enemy directly auto-picks the best tile to attack from.
+2. `useGame.dispatch(actions, source)` checks seat ownership for local input and calls `applyBatch`. It queues one `Playback` per applied action and notifies `onDispatch` hooks (online sync, mission runner).
+3. The controller drains the queue: it animates each item from `before`, then shows `after`.
+4. The AI (`planStep`) runs from the controller when the current seat is AI and nothing is animating. Online, it runs only on the host.
+
+New rules go in `src/game/rules.ts`, with a new `Action` variant in `src/game/actions.ts`. The AI and the network log speak the same actions.
+
+## Running and testing
 
 ```bash
-pip install -e ".[dev]"
-python embercrown.py   # open game
-pytest             # tests
+npm install
+npm run dev        # http://localhost:5173/turn-based-game/
+npm run test:run   # engine, AI-vs-AI and campaign-data tests
+npm run build      # typecheck + production build to dist/
 ```
 
-## Roadmap position
+Seeing the real app without a human:
+- Dev-only URL hooks in [src/App.tsx](src/App.tsx):
+  - `?screen=campaign|skirmish|online|options|howto`
+  - `?autostart=<mapId>[&aivai=1][&fog=1]`
+  - `window.__gf = { useGame, useBoardUi, useNav, ctl }`
+- `node scripts/drive.mjs <url> --steps '<json>'` clicks, presses keys, evaluates JS, takes screenshots, and prints console errors.
+- `node scripts/shot.mjs <url> <out.png>` is a quick screenshot.
+- Two `drive.mjs` processes with `?fresh` act as two online devices.
+- Note: Vite reloads the page the first time it optimises a new dependency, so warm it up before scripted online tests.
+- Art harness pages: `preview/map-art.html` (`?section=units|commanders|buildings|terrain|emblems`) and `preview/battle.html` (`?view=scenes|units|portraits|cutin|perf&t=1.2`).
 
-See the "Roadmap" section of README.md for the live checklist. v1 is feature-complete for single-player: playable loop, fog, capture → victory, hero ultimates, AI opponent, HUD with damage preview and unit-info panel. Next development effort should be gameplay tuning (unit balance, more levels) or v2 features (animations, sound, multi-level campaign, multiplayer, save/load). Do NOT invent scope — ask the user what they want to build next.
+## Deployment
 
-## How actions flow (read before touching input / rules)
+[.github/workflows/deploy.yml](.github/workflows/deploy.yml) tests, builds and deploys to GitHub Pages on push to `main`. The Vite `base` is `/turn-based-game/` to match the repo name; update it in [vite.config.ts](vite.config.ts) if the repo is renamed. GitHub Pages must be set to "GitHub Actions" in the repo settings.
 
-1. User clicks a tile (mouse) or presses a hotkey (E / U / digits).
-2. [src/engine/game_view.py](src/engine/game_view.py) converts screen coords → world coords → grid coord, and hands the state, current selection, and reachable set to [src/engine/input_controller.py](src/engine/input_controller.py)`interpret_click`.
-3. `interpret_click` returns a `ClickResult(actions=[...], new_selection=...)`. Actions are defined in [src/core/actions.py](src/core/actions.py) as plain dataclasses.
-4. `GameView._consume_events` passes each action to [src/core/game_rules.py](src/core/game_rules.py)`apply_action(state, action)`, which is the **only** place `GameState` mutates (aside from `turn_manager.end_turn` and `fog.recompute_visibility`).
-5. `apply_action` returns a list of events (small dicts). `GameView` turns the list into banner text for the HUD.
+## Scope
 
-Keep this pipe clean when adding features: new actions go in `actions.py`, new rules go in `game_rules.py`, new UI shortcuts go in `game_view.py`. The AI (when added) will construct and submit the same Action instances.
-
-## If you're about to change architecture
-
-Stop and check the plan file at `C:\Users\klui\.claude\plans\generic-dreaming-wand.md` — the section "Top 3 architectural risks" calls out the three decisions that hurt most if changed later (engine/core firewall, stats-in-code, one coord convention). Don't silently undo them.
+Don't invent large scope beyond the roadmap in README.md. Once the roadmap items are done, ask the user what to build next. [docs/STORY.md](docs/STORY.md) section 12 lists the story's own future needs, such as second commanders per faction for the civil-war missions.

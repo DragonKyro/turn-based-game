@@ -1,0 +1,35 @@
+// Sunscar Basin: wide-open desert with a mountain spine. Airbases decide it.
+export default {
+  id: 'sunscar',
+  name: 'Sunscar Basin',
+  biome: 'desert',
+  blurb: 'Open sand, long sightlines and a neutral airbase each. Fast armour and air power.',
+  terrainTop: [
+    'mm....m......mmm....',
+    'm...=====......m.=..',
+    '...=....=..mm....=..',
+    '.=.=..ff=..mm..===..',
+    '.=.=......f.....=..m',
+    '.====..mm....====..m',
+    '....=..mm.......=...',
+  ],
+  buildings: [
+    ['A', 17, 0, 1],
+    ['Q', 18, 1, 1],
+    ['C', 10, 1, null],
+    ['B', 16, 2, 1],
+    ['C', 5, 2, null],
+    ['V', 19, 3, 1],
+    ['C', 13, 3, null],
+    ['C', 2, 4, null],
+    ['A', 6, 5, null],
+    ['C', 11, 6, null],
+    ['T', 9, 6, null],
+  ],
+  units: [
+    { kind: 'rifles', x: 17, y: 2, owner: 1 },
+    { kind: 'recon', x: 16, y: 1, owner: 1 },
+  ],
+  startFunds: 5000,
+  seats: [{ faction: 'sahrim' }, { faction: 'kestrel' }],
+};
